@@ -419,7 +419,7 @@ function home(){
   <div class="timeline">${tl}</div>
   <div class="block">${head('Quick facts')}<div class="facts">${(OPEN.has('facts')?facts:facts.slice(0,8)).map(([b,c,w])=>`<div class="fact"><div class="big">${b}</div><div class="cap">${c}</div></div>`).join('')}</div>${moreBtn('facts',facts.length,8,'Show all '+facts.length+' facts')}</div>
   ${playoffGrid()}
-  <div class="block">${head(`All-time standings · ${DONE[0]}–${CUR}`,'Sorted by titles, then win %. Tap a column header to re-sort.')}<div class="tblwrap"><table id="tAll"><thead><tr>
+  <div class="block">${head(`All-time standings · ${DONE[0]}–${CUR}`,'Sorted by titles, then win %. Tap a column header to re-sort.')}${eraFoot()}<div class="tblwrap"><table id="tAll"><thead><tr>
    <th class="l sort">Owner</th><th class="sort">Titles</th><th class="sort">Finals W-L</th><th class="sort">Playoffs</th><th class="sort">Record</th><th class="sort">Win %</th><th class="sort">All-play %</th><th class="sort">Luck</th><th class="sort">Points for</th><th class="sort">Pts / yr</th><th class="sort">PF titles</th><th class="sort">Playoff W-L</th><th class="sort">Last place</th></tr></thead><tbody>
    ${order.map(i=>{const c=C[i], wp=pct(c.w+0.5*c.t,c.w+c.l+c.t), app=pct(c.apw+0.5*c.apt,c.apw+c.apl+c.apt), lk=c.w+0.5*c.t-c.xw; return `<tr class="${i===ME?'me':''}"><td class="l">${olink(i)}</td><td data-v="${c.ti}">${c.ti?`<span class="chip gold">${c.ti}</span>`:'<span class="muted">–</span>'}</td><td class="num" data-v="${c.ti+c.ru/100}">${c.ti+c.ru?c.ti+'-'+c.ru:'–'}</td><td class="num">${c.po}</td><td data-v="${wp}" class="num">${rec(c.w,c.l,c.t)}</td><td class="num" ${div(wp,50,12)}>${f1(wp)}</td><td class="num" ${div(app,50,12)}>${f1(app)}</td><td class="num ${cl(lk)}" data-v="${lk}">${sg(lk)}</td><td class="num">${fmt(c.pf)}</td><td class="num">${fmt(Math.round(c.pf/(c.seasons+7/14)))}</td><td class="num">${c.pf1||'–'}</td><td class="num" data-v="${c.pow/(c.pow+c.pol||1)}">${c.pow}-${c.pol}</td><td class="num">${OD[i].lastp||'–'}</td></tr>`}).join('')}
   </tbody></table></div><p class="note">Records and points include ${CUR} through Week 14. Titles, finals, playoffs, PF titles and last-place finishes count complete seasons only (${DONE[0]}–${DONE.at(-1)}). Last place = the 12th seed (worst regular-season record). All-play % counts a tie as half a win. Luck = actual wins minus expected wins from the all-play record (what you'd win if you played every team every week).</p></div>
@@ -442,7 +442,7 @@ function owner(i){
   const pw=E.PW.filter(p=>p[4]===i);
   const t=(v,k)=>`<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
   return `<section class="view">
-   <div><a href="#owners" class="note" style="margin:0">← All owners</a><h2 style="margin-top:8px">${esc(O[i])}</h2>${titles[i].length?`<p class="lede">Champion in ${titles[i].join(', ')}.</p>`:''}</div>
+   <div><a href="#owners" class="note" style="margin:0">← All owners</a><h2 style="margin-top:8px">${esc(O[i])}</h2>${titles[i].length?`<p class="lede">Champion in ${titles[i].join(', ')}.</p>`:''}${eraNote(i)}</div>
    <div class="block"><div class="tiles">
     ${t(c.ti,'Titles')}${t(rec(c.w,c.l,c.t),'Career record')}${t(f1(pct(c.apw+0.5*c.apt,c.apw+c.apl+c.apt))+'%','All-play win %')}${t(c.po+' of '+DONE.length,'Playoff trips')}
     ${t(c.pow+'-'+c.pol,'Playoff record')}${t(c.ti+'-'+c.ru,'Finals W-L')}${t(c.pf1,'Seasons led in points')}${t(od.lastp,'Last-place finishes')}
@@ -791,7 +791,7 @@ function playoffs(){
   return `<section class="view">
    <div class="sub" id="sec-po"><div><h2>Playoffs</h2><p class="lede">Six teams make it; the top two seeds get a bye. Records here count championship-bracket games only (quarterfinals, semifinals, final). The 3rd- and 5th-place games are shown separately.</p></div>
     ${chips([['sec-po','Records'],['sec-champs','Champions'],['sec-bracket','Brackets'],['sec-seeds','Seeds'],['sec-porecords','Playoff records'],['sec-race',CUR+' race']])}
-    <div class="block">${head('Playoff records by owner',`${DONE[0]}–${DONE.at(-1)}. One-and-done = lost the first playoff game. Placement = 3rd/5th-place games.`)}<div class="tblwrap"><table id="tPO" class="short"><thead><tr><th class="l sort">Owner</th><th class="sort">Trips</th><th class="sort">Byes</th><th class="sort">W-L</th><th class="sort">Win %</th><th class="sort">Finals</th><th class="sort">Titles</th><th class="sort">One-and-done</th><th class="sort">Avg score</th><th class="sort">Placement</th></tr></thead><tbody>${recRows.join('')}</tbody></table></div></div>
+    <div class="block">${head('Playoff records by owner',`${DONE[0]}–${DONE.at(-1)}. One-and-done = lost the first playoff game. Placement = 3rd/5th-place games.`)}${eraFoot()}<div class="tblwrap"><table id="tPO" class="short"><thead><tr><th class="l sort">Owner</th><th class="sort">Trips</th><th class="sort">Byes</th><th class="sort">W-L</th><th class="sort">Win %</th><th class="sort">Finals</th><th class="sort">Titles</th><th class="sort">One-and-done</th><th class="sort">Avg score</th><th class="sort">Placement</th></tr></thead><tbody>${recRows.join('')}</tbody></table></div></div>
     <div class="block">${head('Playoff droughts & streaks','Seasons since the last playoff trip, through '+DONE.at(-1)+'.')}${T([['Owner','l'],['Last trip'],['Seasons since'],['Current streak'],['Longest streak'],['Last title']],drought.map(d=>`<tr><td class="l">${olink(d.i)}</td><td class="num">${d.last||'never'}</td><td class="num ${d.since>=3?'dn':''}"><b>${d.since}</b></td><td class="num">${d.now||'–'}</td><td class="num">${d.best}</td><td class="num">${d.lt||'–'}</td></tr>`))}</div>
    </div>
    <div class="sub" id="sec-champs"><div><h2 class="sub-h2">Champions Compared</h2><p class="lede">How every title team stacks up: how good the team really was, how lucky the record was, and how hard the run was.</p></div>
@@ -922,7 +922,7 @@ function owner(i){
   return `<section class="view">
    <div class="oswitch"><a href="#owners" class="note" style="margin:0">← All owners</a><div class="nav"><a class="btn" href="#owner-${prev}" aria-label="Previous owner">←</a><select id="ownSel" aria-label="Jump to owner">${ordO.map(k=>`<option value="${k}" ${k===i?'selected':''}>${esc(O[k])}</option>`).join('')}</select><a class="btn" href="#owner-${next}" aria-label="Next owner">→</a></div></div>
    <div><h2>${esc(O[i])}</h2>${titles[i].length?`<p class="lede">Champion in ${titles[i].join(', ')}.</p>`:''}</div>
-   <div class="blurb"><div class="lbl">Claude's take</div><p>${esc(E.BL[i])}</p></div>
+   <div class="blurb"><div class="lbl">Claude's take</div><p>${esc(E.BL[i])}</p></div>${eraNote(i)}
    <div class="block"><div class="tiles">
     ${t(c.ti,'Titles')}${t(rec(c.w,c.l,c.t),'Career record')}${t(f1(pct(c.apw+0.5*c.apt,c.apw+c.apl+c.apt))+'%','All-play win %')}${t(c.po+' of '+DONE.length,'Playoff trips')}
     ${t(c.pow+'-'+c.pol,'Playoff record')}${t(c.ti+'-'+c.ru,'Finals W-L')}${t(lwYears.length,'League winners rostered')}${t(myTr.length?(tw+'-'+tl+'-'+te):'–','Trade record (W-L-E)')}
@@ -1100,6 +1100,19 @@ function fixNames(root){
     }
     v=v.replace(/\u200b/g,''); if(v!==n.nodeValue) n.nodeValue=v; });
 }
+/* ---- owner eras: a team that changed hands. The new owner's own record comes first, the earlier owner's follows. ---- */
+const ERA={7:{from:2026,prev:'Mike Stone',prevNK:'Stone'}};
+const wl=x=>x.w+'-'+x.l+(x.t?'-'+x.t:'');
+const eraSplit=o=>{const e=ERA[o]; if(!e) return null; const z=()=>({w:0,l:0,t:0}), reg={own:z(),prev:z()}, po={own:z(),prev:z()}, fin={own:z(),prev:z()}, trips={own:0,prev:0}, finY=[]; const k=y=>y>=e.from?'own':'prev';
+  YEARS.forEach(y=>{const r=row(o,y); if(!r) return; const x=reg[k(y)]; x.w+=r[1]; x.l+=r[2]; x.t+=r[3]; if(r[7]<=6) trips[k(y)]++;});
+  const add=(g,y)=>{const x=po[k(y)]; g.win===o?x.w++:x.l++; if(g.type==='Final'){const f=fin[k(y)]; g.win===o?f.w++:f.l++; if(y<e.from) finY.push(y);}};
+  DONE.forEach(y=>PO[y].games.filter(g=>g.elim&&(g.a===o||g.b===o)).forEach(g=>add(g,y)));
+  curPO.filter(g=>['Quarterfinal','Semifinal','Final'].includes(g.type)&&g.win>=0&&(g.a===o||g.b===o)).forEach(g=>add(g,CUR));
+  const ys=YEARS.filter(y=>row(o,y)&&y<e.from); return {e,reg,po,fin,trips,finY,span:ys.length?ys[0]+'–'+ys.at(-1):''};};
+const eraH2H=(o,j)=>{const e=ERA[o], r={own:{w:0,l:0,t:0},prev:{w:0,l:0,t:0}}; GAMES.filter(g=>(g.a===o&&g.b===j)||(g.a===j&&g.b===o)).forEach(g=>{const x=r[g.y>=e.from?'own':'prev']; g.win===o?x.w++:g.win===j?x.l++:x.t++;}); return r;};
+const eraNote=o=>{const s=eraSplit(o); if(!s) return ''; const e=s.e, inFin=curTitle.finalists&&curTitle.finalists.includes(o)&&!(curTitle.fin&&curTitle.fin.win>=0);
+  return `<p class="lede" data-fr="1" style="max-width:80ch;margin:0"><b>${esc(NK[o])} (${e.from}${CUR>e.from?'–'+CUR:''}):</b> ${wl(s.reg.own)} in the regular season, ${wl(s.po.own)} in the playoffs${inFin?', playing in the final':''}. <b>${esc(e.prevNK)} (${s.span}):</b> ${wl(s.reg.prev)}, ${s.trips.prev} playoff trip${s.trips.prev===1?'':'s'}, ${wl(s.po.prev)} in the playoffs${s.finY.length?`, ${wl(s.fin.prev)} in finals (${s.finY.join(', ')})`:''}. The numbers below are the team's whole history under both owners.</p>`; };
+const eraFoot=()=>Object.keys(ERA).map(Number).map(o=>{const s=eraSplit(o), e=s.e; return `<p class="note" data-fr="1" style="margin:0 0 12px">${esc(NK[o])}'s row is the team's whole history. ${esc(e.prev)} ran it ${s.span} (${wl(s.reg.prev)}, ${wl(s.po.prev)} in the playoffs). ${esc(O[o])} took over in ${e.from} (${wl(s.reg.own)}, ${wl(s.po.own)} in the playoffs).</p>`}).join('');
 /* ================= title games ================= */
 const TGD=E.TG||{};
 const h2hOf=(a,b)=>{const h=E.H.find(h=>(h[0]===a&&h[1]===b)||(h[0]===b&&h[1]===a)); if(!h) return {g:0,wa:0,wb:0,t:0,pa:0,pb:0}; const me=h[0]===a; return {g:h[2],wa:me?h[3]:h[4],wb:me?h[4]:h[3],t:h[5],pa:me?h[6]:h[7],pb:me?h[7]:h[6]}};
@@ -1132,7 +1145,7 @@ const nthW=n=>['first','second','third','fourth','fifth','sixth','seventh','eigh
 
 /* tale of the tape + facts for any two owners in the current season */
 function matchup(a,b,kind){
-  const y=CUR, sd=curTitle.sd, A=teamSeason(y,a), B=teamSeason(y,b), h=h2hOf(a,b), fa=finRec(a), fb=finRec(b), ca=curRec(a), cb=curRec(b);
+  const y=CUR, sd=curTitle.sd, A=teamSeason(y,a), B=teamSeason(y,b), h=h2hOf(a,b), fa=finRec(a), fb=finRec(b), ca=curRec(a), cb=curRec(b), ea=eraSplit(a), eb=eraSplit(b), xa=!!ERA[a], hx=ERA[a]?eraH2H(a,b):ERA[b]?eraH2H(b,a):null, eo=ERA[a]?a:ERA[b]?b:-1;
   const better=(x,z,hi=true)=>x===z?0:((x>z)===hi?1:-1);
   const rowT=(k,va,vb,cmp)=>`<div class="tl ${cmp>0?'win':''}">${va}</div><div class="tk">${k}</div><div class="tr ${cmp<0?'win':''}">${vb}</div>`;
   const stk=T=>T.st+(T.sr==='W'?' W':T.sr==='L'?' L':' T');
@@ -1147,13 +1160,13 @@ function matchup(a,b,kind){
     ${rowT('Current streak',stk(A),stk(B),0)}
     ${rowT('Draft slot',ordn(slot(y,a)),ordn(slot(y,b)),0)}
     ${rowT('Titles',titles[a].length||'0',titles[b].length||'0',better(titles[a].length,titles[b].length))}
-    ${rowT('Finals record',fa.n?fa.w+'-'+fa.l:'–',fb.n?fb.w+'-'+fb.l:'–',0)}
-    ${rowT('Playoff record',ca.w+'-'+ca.l,cb.w+'-'+cb.l,better(ca.w-ca.l,cb.w-cb.l))}
-    ${rowT('All-time vs. each other',h.wa+'-'+h.wb+(h.t?'-'+h.t:''),h.wb+'-'+h.wa+(h.t?'-'+h.t:''),better(h.wa,h.wb))}
+    ${rowT('Finals record',ea?((ea.fin.own.w+ea.fin.own.l)?wl(ea.fin.own):'–')+((ea.fin.prev.w+ea.fin.prev.l)?` <small>(${esc(ea.e.prevNK)} ${wl(ea.fin.prev)})</small>`:''):(fa.n?fa.w+'-'+fa.l:'–'),eb?((eb.fin.own.w+eb.fin.own.l)?wl(eb.fin.own):'–')+((eb.fin.prev.w+eb.fin.prev.l)?` <small>(${esc(eb.e.prevNK)} ${wl(eb.fin.prev)})</small>`:''):(fb.n?fb.w+'-'+fb.l:'–'),0)}
+    ${rowT('Playoff record',ea?wl(ea.po.own)+` <small>(${esc(ea.e.prevNK)} ${wl(ea.po.prev)})</small>`:ca.w+'-'+ca.l,eb?wl(eb.po.own)+` <small>(${esc(eb.e.prevNK)} ${wl(eb.po.prev)})</small>`:cb.w+'-'+cb.l,better((ea?ea.po.own.w-ea.po.own.l:ca.w-ca.l),(eb?eb.po.own.w-eb.po.own.l:cb.w-cb.l)))}
+    ${hx?rowT('Vs. each other',(xa?wl(hx.own):wl({w:hx.own.l,l:hx.own.w,t:hx.own.t}))+` <small>(${xa?esc(ERA[a].prevNK)+' '+wl(hx.prev):wl({w:hx.prev.l,l:hx.prev.w,t:hx.prev.t})+' vs. '+esc(ERA[b].prevNK)})</small>`,(xa?wl({w:hx.own.l,l:hx.own.w,t:hx.own.t}):wl(hx.own))+` <small>(${xa?wl({w:hx.prev.l,l:hx.prev.w,t:hx.prev.t})+' vs. '+esc(ERA[a].prevNK):esc(ERA[b].prevNK)+' '+wl(hx.prev)})</small>`,better(xa?hx.own.w-hx.own.l:hx.own.l-hx.own.w,0)):rowT('All-time vs. each other',h.wa+'-'+h.wb+(h.t?'-'+h.t:''),h.wb+'-'+h.wa+(h.t?'-'+h.t:''),better(h.wa,h.wb))}
   </div>`;
   const F=[]; const na=esc(NK[a]), nb=esc(NK[b]);
   // series
-  if(h.g){const lead=h.wa===h.wb?`The all-time series is tied`:`${h.wa>h.wb?na:nb} leads the all-time series`; F.push([`${Math.max(h.wa,h.wb)}–${Math.min(h.wa,h.wb)}`,`${lead} in ${h.g} games. Average score: ${na} ${f1(h.pa/h.g)}, ${nb} ${f1(h.pb/h.g)}.`]);}
+  if(h.g){const lead=h.wa===h.wb?`The all-time series is tied`:`${h.wa>h.wb?na:nb} leads the all-time series`; F.push([`${Math.max(h.wa,h.wb)}–${Math.min(h.wa,h.wb)}`,eo>=0?`${lead.replace(esc(NK[eo])+' leads',esc(NK[eo])+"'s team leads")} in ${h.g} games. ${esc(ERA[eo].prevNK)} went ${wl(hx.prev)} against ${esc(NK[eo===a?b:a])}; ${esc(NK[eo])} himself is ${wl(hx.own)}. Average score: ${na} ${f1(h.pa/h.g)}, ${nb} ${f1(h.pb/h.g)}.`:`${lead} in ${h.g} games. Average score: ${na} ${f1(h.pa/h.g)}, ${nb} ${f1(h.pb/h.g)}.`]);}
   const ms=GAMES.filter(g=>g.y===y&&!g.po&&((g.a===a&&g.b===b)||(g.a===b&&g.b===a))).sort((x,z)=>x.w-z.w);
   if(ms.length){const wa=ms.filter(g=>g.win===a).length, wb=ms.filter(g=>g.win===b).length; F.push([`${wa}–${wb}`,`${na} vs. ${nb} this regular season: ${ms.map(g=>`Week ${g.w}, ${esc(NK[g.win])} ${sf(Math.max(g.pa,g.pb))}–${sf(Math.min(g.pa,g.pb))}`).join('; ')}.`]);}
   else F.push(['0','regular-season meetings this year. They have not played each other in '+y+'.']);
@@ -1166,7 +1179,7 @@ function matchup(a,b,kind){
   // draft slots
   [a,b].forEach(o=>{const s=slot(y,o), tw=SLOT[s-1].ti_who, sf2=slotFinals(s); const lost=sf2.filter(r=>r.fin===2); F.push([ordn(s),`${esc(NK[o])}'s draft slot. ${tw.length?`It has produced ${tw.length} title${tw.length>1?'s':''} (${tw.map(t=>esc(NK[t.i])+' '+yy(t.y)).join(', ')}) in ${sf2.length} trip${sf2.length>1?'s':''} to the final.`:sf2.length?`No team drafting ${ordn(s)} has ever won the title. The slot is 0-${lost.length} in finals (${lost.map(t=>esc(NK[t.i])+' '+yy(t.y)).join(', ')}).`:`No team drafting ${ordn(s)} has ever reached a final.`}`]);});
   // stakes
-  [[a,fa],[b,fb]].forEach(([o,f])=>{const t=titles[o]; const cr=curRec(o); F.push([t.length?t.length+'×':'0',t.length?`champion: ${esc(NK[o])} (${t.join(', ')}), ${f.w}-${f.l} in finals.${curTitle.fin?'':` A title this year would be number ${t.length+1}.`}`:`titles for ${esc(NK[o])}, ${f.n?`who is 0-${f.l} in finals (${f.list.map(x=>x.y).join(', ')})`:'who has never played in a final'}. ${cr.apps} playoff trip${cr.apps===1?'':'s'}, ${cr.w}-${cr.l} in playoff games.`]);
+  [[a,fa],[b,fb]].forEach(([o,f])=>{const t=titles[o]; const cr=curRec(o); const es=eraSplit(o); if(es&&!t.length){ F.push(['0',`titles for this team. ${esc(NK[o])} is ${wl(es.po.own)} in playoff games since taking over in ${es.e.from}. Under ${esc(es.e.prevNK)} (${es.span}) it made ${es.trips.prev} playoff trip${es.trips.prev===1?'':'s'}, went ${wl(es.po.prev)}${es.finY.length?` and lost its only final (${es.finY.join(', ')})`:''}.`]); return; } F.push([t.length?t.length+'×':'0',t.length?`champion: ${esc(NK[o])} (${t.join(', ')}), ${f.w}-${f.l} in finals.${curTitle.fin?'':` A title this year would be number ${t.length+1}.`}`:`titles for ${esc(NK[o])}, ${f.n?`who is 0-${f.l} in finals (${f.list.map(x=>x.y).join(', ')})`:'who has never played in a final'}. ${cr.apps} playoff trip${cr.apps===1?'':'s'}, ${cr.w}-${cr.l} in playoff games.`]);
     if(champ[DONE.at(-1)]===o&&!curTitle.fin){const rp=DONE.filter(t=>champ[t-1]!=null&&champ[t]===champ[t-1]); F.push(['Repeat?',`${esc(NK[o])} is the defending champion. ${rp.length?`Back-to-back titles have happened ${rp.length===1?'once':rp.length+' times'} (${rp.map(t=>esc(NK[champ[t]])+' '+yy(t-1)+'–'+yy(t)).join(', ')}).`:'Nobody has ever won back-to-back titles.'}`]);}});
   // form
   [[a,A],[b,B]].forEach(([o,T])=>{const d=T.a2-T.a1; F.push([f1(T.l5),`points a game for ${esc(NK[o])} over the last five (${T.l5rec}), against ${f1(T.avg)} for the regular season. ${Math.abs(d)>=3?`Scoring ${d>0?'rose':'fell'} from ${f1(T.a1)} in the first half to ${f1(T.a2)} in the second.`:`Steady all year: ${f1(T.a1)} in the first half, ${f1(T.a2)} in the second.`}`]);});
@@ -1191,7 +1204,7 @@ function matchup(a,b,kind){
   const road=o=>{const gs=curPO.filter(g=>g.a===o||g.b===o).filter(g=>g.type!=='Final'); const parts=[]; if(sd[o]<=2) parts.push('first-round bye'); gs.forEach(g=>{if(g.win<0) return; const me=g.a===o, pf=me?g.pa:g.pb, pa=me?g.pb:g.pa, op=me?g.b:g.a; parts.push(`${g.win===o?'beat':'lost to'} #${sd[op]} ${esc(NK[op])} ${sf(pf)}–${sf(pa)} in the ${g.type.toLowerCase()}`)}); return parts.join(', then ');};
   return `<div class="block">
     ${tape}
-    <p class="note"><b>${na}:</b> ${road(a)||'–'}. <b>${nb}:</b> ${road(b)||'–'}. Green = the better number. Playoff records include this year's bracket. <a href="#rivalry-${a}-${b}">Full rivalry page</a>.</p>
+    <p class="note"><b>${na}:</b> ${road(a)||'–'}. <b>${nb}:</b> ${road(b)||'–'}. Green = the better number. Playoff records include this year's bracket.${eo>=0?` ${esc(NK[eo])} took over the team in ${ERA[eo].from}: his own record comes first, and ${esc(ERA[eo].prevNK)}'s record with the team is in parentheses.`:''} <a href="#rivalry-${a}-${b}">Full rivalry page</a>.</p>
     <h3 style="font-size:17px;margin:22px 0 10px">What to know</h3>
     <div class="facts">${F.map(([big,cap])=>`<div class="fact"><div class="big">${big}</div><div class="cap">${cap}</div></div>`).join('')}</div>
   </div>`;
